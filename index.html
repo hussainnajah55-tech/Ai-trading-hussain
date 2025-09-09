@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradAI - منصة تداول بالذكاء الاصطناعي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2a4b8d;
+            --secondary: #4b7bec;
+            --accent: #26de81;
+            --accent-red: #fc5c65;
+            --dark: #1e1e2d;
+            --light: #f5f5f5;
+            --text: #2d3748;
+            --gray: #718096;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .logo i {
+            margin-left: 10px;
+            color: var(--accent);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin: 0 15px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        nav ul li a:hover {
+            color: var(--accent);
+        }
+        
+        .auth-buttons button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+        }
+        
+        .hero {
+            padding: 4rem 0;
+            background: linear-gradient(rgba(42, 75, 141, 0.9), rgba(42, 75, 141, 0.9)), url('https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?ixlib=rb-4.0.3') no-repeat center center/cover;
+            color: white;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+        
+        .cta-button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .ai-analysis {
+            padding: 4rem 0;
+            background: white;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--primary);
+            font-size: 2.2rem;
+        }
+        
+        .analysis-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        
+        .analysis-input {
+            flex: 1;
+            min-width: 300px;
+            background: var(--light);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .analysis-output {
+            flex: 1;
+            min-width: 300px;
+            background: var(--light);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .analyze-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .result-placeholder {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--gray);
+        }
+        
+        .result-content {
+            display: none;
+        }
+        
+        .signal-strength {
+            height: 20px;
+            background: #eee;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .signal-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-red), var(--accent));
+            border-radius: 10px;
+            width: 0%;
+            transition: width 1s ease;
+        }
+        
+        .signal-details {
+            margin-top: 20px;
+        }
+        
+        .signal-details div {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .ai-thinking {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .dots {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: var(--secondary);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.7; }
+        }
+        
+        .chart-container {
+            margin-top: 30px;
+            height: 300px;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+            }
+            
+            nav ul {
+                margin-top: 20px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 5px 10px;
+            }
+            
+            .auth-buttons {
+                margin-top: 20px;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>TradAI</span>
+                </div>
+                
+                <nav>
+                    <ul>
+                        <li><a href="#">الرئيسية</a></li>
+                        <li><a href="#">الإشارات</a></li>
+                        <li><a href="#">الأسعار</a></li>
+                        <li><a href="#">عنّا</a></li>
+                        <li><a href="#">اتصل بنا</a></li>
+                    </ul>
+                </nav>
+                
+                <div class="auth-buttons">
+                    <button>تسجيل الدخول</button>
+                    <button>إنشاء حساب</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>منصة تداول بالذكاء الاصطناعي</h1>
+            <p>استخدم قوة الذكاء الاصطناعي للحصول على إشارات تداول دقيقة وزيادة أرباحك في الأسواق المالية</p>
+            <button class="cta-button">ابدأ الآن مجانًا</button>
+        </div>
+    </section>
+
+    <section class="ai-analysis">
+        <div class="container">
+            <h2 class="section-title">محلل الذكاء الاصطناعي المتقدم</h2>
+            
+            <div class="analysis-container">
+                <div class="analysis-input">
+                    <h3>اختر الأصل للتحليل</h3>
+                    <div class="form-group">
+                        <label for="assetType">نوع الأصل</label>
+                        <select id="assetType">
+                            <option value="crypto">عملة رقمية</option>
+                            <option value="forex">فوركس</option>
+                            <option value="stock">أسهم</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="asset">اختر الأصل</label>
+                        <select id="asset">
+                            <option value="BTC">Bitcoin (BTC)</option>
+                            <option value="ETH">Ethereum (ETH)</option>
+                            <option value="AAPL">Apple (AAPL)</option>
+                            <option value="MSFT">Microsoft (MSFT)</option>
+                            <option value="EURUSD">EUR/USD</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="timeframe">الإطار الزمني</label>
+                        <select id="timeframe">
+                            <option value="1">1 يوم</option>
+                            <option value="7">7 أيام</option>
+                            <option value="30">30 يوم</option>
+                        </select>
+                    </div>
+                    
+                    <button class="analyze-btn" id="analyzeBtn">
+                        <i class="fas fa-robot"></i> حلل باستخدام الذكاء الاصطناعي
+                    </button>
+                </div>
+                
+                <div class="analysis-output">
+                    <h3>نتيجة التحليل</h3>
+                    
+                    <div class="ai-thinking" id="aiThinking">
+                        <i class="fas fa-robot"></i>
+                        <p>جاري التحليل باستخدام الذكاء الاصطناعي</p>
+                        <div class="dots">
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="result-placeholder" id="resultPlaceholder">
+                        <i class="fas fa-chart-line" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                        <p>سيظهر هنا نتيجة تحليل الذكاء الاصطناعي بعد اختيارك للأصل</p>
+                    </div>
+                    
+                    <div class="result-content" id="resultContent">
+                        <h4>إشارة: <span id="signalType">شراء</span></h4>
+                        <p>قوة الإشارة:</p>
+                        <div class="signal-strength">
+                            <div class="signal-fill" id="signalFill"></div>
+                        </div>
+                        
+                        <div class="signal-details">
+                            <div>
+                                <span>السعر الحالي:</span>
+                                <strong id="currentPrice">$0.00</strong>
+                            </div>
+                            <div>
+                                <span>الهدف المقترح:</span>
+                                <strong id="targetPrice">$0.00</strong>
+                            </div>
+                            <div>
+                                <span>وقف الخسارة:</span>
+                                <strong id="stopLoss">$0.00</strong>
+                            </div>
+                            <div>
+                                <span>الثقة في التحليل:</span>
+                                <strong id="confidence">0%</strong>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <canvas id="priceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // بيانات أسعار افتراضية (في التطبيق الحقيقي، سيتم جلبها من API)
+        const assetData = {
+            'BTC': { currentPrice: 37250, change: 2.3, historical: [36100, 36500, 35800, 36200, 36800, 37250] },
+            'ETH': { currentPrice: 2050, change: 1.7, historical: [2010, 2025, 1990, 2030, 2045, 2050] },
+            'AAPL': { currentPrice: 178.90, change: 1.5, historical: [175.50, 176.80, 174.20, 177.50, 178.20, 178.90] },
+            'MSFT': { currentPrice: 337.69, change: 0.8, historical: [335.20, 336.50, 334.80, 337.00, 337.30, 337.69] },
+            'EURUSD': { currentPrice: 1.0925, change: -0.4, historical: [1.0950, 1.0940, 1.0960, 1.0935, 1.0928, 1.0925] }
+        };
+
+        // عناصر DOM
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const aiThinking = document.getElementById('aiThinking');
+        const resultPlaceholder = document.getElementById('resultPlaceholder');
+        const resultContent = document.getElementById('resultContent');
+        const signalType = document.getElementById('signalType');
+        const signalFill = document.getElementById('signalFill');
+        const currentPrice = document.getElementById('currentPrice');
+        const targetPrice = document.getElementById('targetPrice');
+        const stopLoss = document.getElementById('stopLoss');
+        const confidence = document.getElementById('confidence');
+
+        // مخطط الأسعار
+        let priceChart = null;
+
+        // دالة تحليل الذكاء الاصطناعي (مبسطة)
+        function analyzeWithAI(asset, timeframe) {
+            // في التطبيق الحقيقي، هذه الدالة ستتصل بخدمة ذكاء اصطناعي حقيقية
+            // هنا نستخدم منطقًا مبسطًا لأغراض العرض
+            
+            const data = assetData[asset];
+            const lastPrices = data.historical;
+            const current = data.currentPrice;
+            const avg = lastPrices.reduce((a, b) => a + b, 0) / lastPrices.length;
+            
+            // تحليل مبسط
+            let signal, confidenceValue;
+            if (current > avg * 1.02) {
+                signal = 'بيع';
+                confidenceValue = 65 + Math.random() * 10;
+            } else if (current < avg * 0.98) {
+                signal = 'شراء';
+                confidenceValue = 70 + Math.random() * 15;
+            } else {
+                signal = 'محايد';
+                confidenceValue = 50 + Math.random() * 20;
+            }
+            
+            // حساب الأهداف
+            const target = signal === 'شراء' ? current * (1 + 0.03) : current * (1 - 0.03);
+            const stop = signal === 'شراء' ? current * (1 - 0.02) : current * (1 + 0.02);
+            
+            return {
+                signal,
+                confidence: Math.round(confidenceValue),
+                current,
+                target: parseFloat(target.toFixed(2)),
+                stopLoss: parseFloat(stop.toFixed(2))
+            };
+        }
+
+        // دالة لإنشاء/تحديث المخطط
+        function updateChart(prices) {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            
+            if (priceChart) {
+                priceChart.destroy();
+            }
+            
+            priceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['-5', '-4', '-3', '-2', '-1', 'الآن'],
+                    datasets: [{
+                        label: 'سعر الأصل',
+                        data: prices,
+                        borderColor: '#4b7bec',
+                        tension: 0.1,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'حركة السعر'
+                        }
+                    }
+                }
+            });
+        }
+
+        // event listener للزر
+        analyzeBtn.addEventListener('click', function() {
+            const assetType = document.getElementById('assetType').value;
+            const asset = document.getElementById('asset').value;
+            const timeframe = document.getElementById('timeframe').value;
+            
+            // إظهار رسالة التحليل
+            resultPlaceholder.style.display = 'none';
+            resultContent.style.display = 'none';
+            aiThinking.style.display = 'block';
+            
+            // محاكاة وقت التحليل
+            setTimeout(function() {
+                // إخفاء رسالة التحليل وإظهار النتائج
+                aiThinking.style.display = 'none';
+                resultContent.style.display = 'block';
+                
+                // تحليل باستخدام الذكاء الاصطناعي
+                const analysis = analyzeWithAI(asset, timeframe);
+                
+                // تحديث واجهة النتائج
+                signalType.textContent = analysis.signal;
+                currentPrice.textContent = '$' + analysis.current;
+                targetPrice.textContent = '$' + analysis.target;
+                stopLoss.textContent = '$' + analysis.stopLoss;
+                confidence.textContent = analysis.confidence + '%';
+                
+                // تحديث شريط قوة الإشارة
+                signalFill.style.width = analysis.confidence + '%';
+                
+                // تحديث المخطط
+                updateChart(assetData[asset].historical);
+                
+            }, 2000);
+        });
+
+        // تحديث قائمة الأصول عند تغيير نوع الأصل
+        document.getElementById('assetType').addEventListener('change', function() {
+            const assetType = this.value;
+            const assetSelect = document.getElementById('asset');
+            
+            // مسح القائمة الحالية
+            assetSelect.innerHTML = '';
+            
+            // إضافة خيارات جديدة بناء على نوع الأصل
+            if (assetType === 'crypto') {
+                assetSelect.innerHTML = `
+                    <option value="BTC">Bitcoin (BTC)</option>
+                    <option value="ETH">Ethereum (ETH)</option>
+                `;
+            } else if (assetType === 'stock') {
+                assetSelect.innerHTML = `
+                    <option value="AAPL">Apple (AAPL)</option>
+                    <option value="MSFT">Microsoft (MSFT)</option>
+                `;
+            } else if (assetType === 'forex') {
+                assetSelect.innerHTML = `
+                    <option value="EURUSD">EUR/USD</option>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
